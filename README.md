@@ -52,29 +52,18 @@ PHP 服务端连接 Pico 时需要使用对应的 `token`。
 ## 5. MySQL 配置
 MySQL 连接信息请根据你的实际环境自行配置，例如：
 ```env
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=picoclaw
-DB_USERNAME=root
-DB_PASSWORD=your_password
+// MySQL 持久化配置
+    'database' => [
+        'host' => '127.0.0.1',
+        'port' => 3306,
+        'dbname' => 'picoclaw',
+        'username' => 'root',
+        'password' => 'please-change-me',
+        'charset' => 'utf8mb4',
+        'tablePrefix' => 'pico_webchat_',
+        // true = 自动建表；false = 先手动导入 schema.mysql.sql
+        'autoCreateTables' => false,
+    ],
 ```
 > 请确保数据库已创建，并且账号具有对应权限。
----
-## 配置说明
-### `wsUrl`
-Pico 网关的 WebSocket 地址：
-```php
-'wsUrl' => 'ws://127.0.0.1:18790/pico/ws',
-```
-字段说明：
-- `127.0.0.1`：Pico 服务所在服务器 IP
-- `18790`：Pico 服务监听端口
-- `/pico/ws`：Pico WebSocket 路径
----
-### `token`
-用于 PHP 服务端连接 Pico 的身份验证 Token：
-```json
-"token": "please-change-me"
-```
-> 强烈建议不要使用默认 Token，避免未授权访问。
 ---
