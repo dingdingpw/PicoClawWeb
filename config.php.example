@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // 页面标题
+    'title' => 'PicoClaw Web Chat',
+    'subtitle' => '带历史持久化、登录、会话隔离、代理鉴权的 PHP Web 聊天页',
+
+    // 当前 Web 应用对外访问基地址，留空时会自动按当前请求推断
+    // 如果部署在反向代理、子目录、域名转发后，建议显式填写，例如：
+    // 'appBaseUrl' => 'https://chat.example.com/pico-webchat',
+    'appBaseUrl' => '',
+
+    // Pico 网关地址，对应 pkg/channels/pico/pico.go 里的 /pico/ws
+    'wsUrl' => 'ws://127.0.0.1:18790/pico/ws',
+
+    // PHP 服务端连接 Pico 时使用的 token
+    'token' => 'please-change-me',
+    'useBearerAuth' => true,
+    'useTokenQuery' => false,
+    'origin' => 'http://127.0.0.1:8080',
+
+    // 连接与等待回复超时
+    'connectTimeout' => 5,
+    'responseTimeout' => 45,
+    'responseIdleMs' => 1200,
+
+    // Pico 占位消息文本（用于 PHP 代理忽略 Thinking... 这类占位内容）
+    // 如果你上游改了 placeholder 文案，这里也要同步改
+    'placeholderTexts' => [
+        'Thinking... 💭',
+        'Thinking...',
+    ],
+
+    // 页面展示文案
+    'assistantName' => 'PicoClaw',
+    'userName' => '我',
+    'welcomeMessage' => '欢迎使用 PicoClaw PHP 聊天页。',
+
+    // PHP Session 名称
+    'sessionName' => 'PICO_WEBCHAT_DEMO',
+
+    // MySQL 持久化配置
+    'database' => [
+        'host' => '127.0.0.1',
+        'port' => 3306,
+        'dbname' => 'picoclaw',
+        'username' => 'root',
+        'password' => 'please-change-me',
+        'charset' => 'utf8mb4',
+        'tablePrefix' => 'pico_webchat_',
+        // true = 自动建表；false = 先手动导入 schema.mysql.sql
+        'autoCreateTables' => false,
+    ],
+
+    // PHP 侧消息违规拦截
+    // 作用：在消息发送给 Pico 之前，先拦截明显危险的提权、删库、删目录、绕过安全限制等请求
+    // 如果上游场景需要更严格或更宽松，主要改这里的 patterns；核心执行逻辑在 bootstrap.php
+    'moderation' => [
+        'enabled' => true,
+        'blockMessage' => '检测到高风险指令（如提权、危险删除、绕过安全限制），该消息已被 PHP 侧拦截。',
+        // 默认内置已经覆盖：
+        // Linux/Unix 危险删除、Windows/PowerShell 清空、磁盘格式化/清盘、提权、账号后门、
+        // 关闭安全防护、关机/停服务、下载执行、反弹 shell、删库删表、Docker/K8s 清理、
+        // Git 破坏操作、计划任务持久化、批量打包上传数据、绕过安全限制等。
+        // 如果你要自定义，可在 config.php 里显式补充 patterns；一旦写了 patterns，就会覆盖默认内置规则。
+    ],
+
+    // 是否允许 users 中继续使用明文 password 字段
+    'allowPlaintextPassword' => false,
+
+    // OAuth 登录配置（可选）
+    // 启用后，首页会显示“使用 OAuth 平台登录”按钮，回调走 client/callback.php
+    'oauth' => [
+        'enabled' => false,
+        'server' => 'https://opid.top/',
+        'clientId' => 'your-client-id',
+        'clientSecret' => 'your-client-secret',
+        'authorizePath' => '/oauth',
+        'tokenPath' => '/oauth',
+        'userInfoPath' => '/oauth?action=userinfo',
+        // 留空时默认自动拼成 client/callback.php 的完整地址
+        'redirectUri' => '',
+        // 有些 OAuth 服务端需要 scope，可按需填写，例如 'openid profile email'
+        'scope' => '',
+        // 用户信息映射字段：哪个字段当成登录用户名 / 展示名
+        'usernameField' => 'username',
+        'displayNameField' => 'nickname',
+    ],
+
+    // 登录用户列表示例
+    'users' => [
+        [
+            'username' => 'admin',
+            'displayName' => '管理员',
+            // 示例默认账号：admin
+            // 示例默认密码：change-me
+            // 为了保证你复制 config.php.example 后能直接登录，这里默认启用当前用户的明文密码兼容。
+            // 正式环境请尽快改成 password_hash，并删除下面两个明文字段。
+            'password' => 'change-me',
+            'allow_plaintext_password' => true,
+        ],
+    ],
+];
